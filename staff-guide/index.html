@@ -21,7 +21,7 @@
    LAYOUT phone first: sticky score bar, then missions stacked as full-width colour bands; two columns from 760px */
 :root{color-scheme:light;--y:#FFD60A;--n:#113C67;--hn:#243A67;--cr:#FEF8DE;--pa:#FFFDF6;--gold:#F2B01E;--leaf:#7EA940;--lime:#C9DA2B;--dot:#E5C439;--sun:#F5CB0C;--ink:#113C67}
 *{box-sizing:border-box;min-width:0}
-html{scroll-padding-top:118px;-webkit-text-size-adjust:100%}
+html{scroll-padding-top:76px;-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--cr);color:var(--ink);font:500 16px/1.55 Montserrat,Arial,sans-serif;overflow-x:clip}
 img{max-width:100%;height:auto;display:block}
 h1,h2,h3,p{margin:0}
@@ -50,11 +50,6 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
 .pop{position:absolute;right:max(5vw,16px);top:48px;background:var(--y);color:var(--n);font-weight:800;border-radius:99px;padding:2px 10px;font-size:14px;opacity:0;transform:translateY(0);pointer-events:none}
 .pop.on{animation:pop 1s ease-out}
 @keyframes pop{0%{opacity:0;transform:translateY(6px)}20%{opacity:1}100%{opacity:0;transform:translateY(-18px)}}
-.miss{display:flex;gap:6px;overflow-x:auto;padding:0 max(5vw,16px) 10px;scrollbar-width:none}
-.miss::-webkit-scrollbar{display:none}
-.miss a{flex:none;display:flex;align-items:center;gap:6px;padding:6px 12px;border-radius:99px;background:#1C4A7C;color:var(--pa);text-decoration:none;font-size:13px;font-weight:700;white-space:nowrap}
-.miss a.done{background:var(--leaf);color:#0b1f05}
-.miss a.done::before{content:"";width:12px;height:7px;border:solid currentColor;border-width:0 0 2.5px 2.5px;transform:rotate(-45deg) translateY(-2px)}
 /* hero */
 .hero{display:grid;gap:clamp(28px,4vw,56px);align-items:center}
 .hero h1{font-size:clamp(46px,9vw,96px);line-height:.98}
@@ -90,7 +85,7 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
 .hs.seen{background:var(--leaf)}
 .hs.cur{background:var(--n)}.hs.cur::before,.hs.cur::after{background:var(--y)}
 @keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(255,214,10,.9)}50%{box-shadow:0 0 0 10px rgba(255,214,10,0)}}
-.panel{background:var(--y);border-radius:24px;padding:clamp(20px,3vw,32px);position:sticky;top:130px}
+.panel{background:var(--y);border-radius:24px;padding:clamp(20px,3vw,32px);position:sticky;top:84px}
 .panel h3{font-size:clamp(26px,3.4vw,36px)}
 .panel .body{margin-top:12px;font-size:17px;font-weight:600}
 .say{margin-top:16px;background:var(--n);color:var(--pa);border-radius:16px;padding:14px 16px;font-weight:600}
@@ -223,7 +218,6 @@ dialog.done .link{margin-top:10px;background:none;border:0;color:var(--n);font-w
 </div>
 <span class="pop" id="pop">+5</span>
 </div>
-<nav class="miss" id="miss" aria-label="Misi"></nav>
 </header>
 
 <main>
@@ -403,7 +397,6 @@ dialog.done .link{margin-top:10px;background:none;border:0;color:var(--n);font-w
 
 <script>
 {
-const SEC=[['k','Kalimat sakti','kalimat'],['b','Bongkar botol','botol'],['i','Isotonik','isotonik'],['m','Kapan nawarin','nawarin'],['q','Tanya jawab','tanya'],['s','Kulkas & stok','stok'],['u','Ujian','ujian']];
 const HS=[
 {id:'b-1',x:50,y:8,t:'Yang nggak ada di dalamnya',b:'Tanpa pengawet, tanpa pewarna, tanpa pemanis buatan. Manisnya dari gula biasa.',s:'Nggak pakai pengawet, pewarna, atau pemanis buatan, kak.'},
 {id:'b-2',x:50,y:21,t:'Teh hijau seduh',b:'Warna emas di dalam botol itu teh hijau seduh. Olari adalah teh pertama yang isotonik.',s:'Ini teh hijau beneran, kak, tapi isotonik.'},
@@ -450,12 +443,10 @@ const $=id=>document.getElementById(id);
 const secPts=k=>Object.entries(st.got).filter(([id])=>id.startsWith(k+'-')).reduce((a,[,p])=>a+p,0);
 const total=()=>Object.keys(PTS).reduce((a,k)=>a+secPts(k),0);
 $('max').textContent=MAX;
-$('miss').innerHTML=SEC.map(([k,n,a])=>`<a href="#${a}" data-k="${k}">${n}</a>`).join('');
 function paint(){
 const t=total();$('pts').textContent=t;
 $('fill').setAttribute('y',44-44*t/MAX);
 document.querySelectorAll('.pts').forEach(e=>{const k=e.dataset.sec,v=secPts(k);e.textContent=v+' / '+PTS[k]+' poin';e.classList.toggle('full',v>=PTS[k])});
-document.querySelectorAll('#miss a').forEach(a=>a.classList.toggle('done',secPts(a.dataset.k)>=PTS[a.dataset.k]));
 if(!$('badge').hidden)paintCert();
 }
 function earn(id,p){
@@ -580,7 +571,7 @@ scrollTo(0,y0*(1-e));$('pts').textContent=p;$('fill').setAttribute('y',44-44*p/M
 if(t<1)requestAnimationFrame(step);else setTimeout(done,300)};
 requestAnimationFrame(step);
 }
-/* glide to in-page sections (Mulai misi button, mission chips); a touch or wheel stops it */
+/* glide to in-page sections (Mulai misi button); a touch or wheel stops it */
 function glideTo(y){
 if(matchMedia('(prefers-reduced-motion: reduce)').matches){scrollTo(0,y);return}
 const y0=scrollY,dy=y-y0,dur=Math.min(1200,450+Math.abs(dy)/6),t0=performance.now();
