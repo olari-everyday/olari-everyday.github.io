@@ -193,10 +193,11 @@ dialog.done .link{margin-top:10px;background:none;border:0;color:var(--n);font-w
 .leafedge{position:absolute;left:0;top:0;width:100%;height:auto;overflow:visible;transform:translateZ(-14px)}
 .leafcard{position:relative;display:block;width:100%;height:auto;overflow:visible}
 .cshadow{position:absolute;left:4px;top:14px;width:calc(100% - 8px);height:auto;overflow:visible;filter:blur(16px);opacity:.4;pointer-events:none;z-index:0;transform:translate(18px,30px) scale(.94,.84)}
-.leafcard .pro{font-family:'Oleo Script',cursive;font-weight:700;font-size:150px;fill:#113C67}
-.leafcard .nm{font-family:'Paytone One',sans-serif;font-size:96px;fill:#113C67}
-.leafcard .mt{font-family:Montserrat,sans-serif;font-weight:800;font-size:50px;fill:#113C67}
-.leafcard .mt2{font-family:Montserrat,sans-serif;font-weight:700;font-size:44px;fill:#113C67;opacity:.85}
+.leafcard .pro,.leafcard .nm,.leafcard .mt,.leafcard .mt2{fill:#FFD60A;stroke:#2F5418;stroke-linejoin:round;paint-order:stroke}
+.leafcard .pro{font-family:'Oleo Script',cursive;font-weight:700;font-size:150px;stroke-width:14px}
+.leafcard .nm{font-family:'Paytone One',sans-serif;font-size:96px;stroke-width:12px}
+.leafcard .mt{font-family:Montserrat,sans-serif;font-weight:800;font-size:50px;stroke-width:9px}
+.leafcard .mt2{font-family:Montserrat,sans-serif;font-weight:700;font-size:44px;stroke-width:8px}
 /* footer */
 .facts{width:100%;border-collapse:collapse;font-size:15px}
 .facts th,.facts td{text-align:left;padding:10px 0;border-bottom:1px solid rgba(255,253,246,.25);vertical-align:top}
@@ -350,8 +351,8 @@ dialog.done .link{margin-top:10px;background:none;border:0;color:var(--n);font-w
 <div class="badge" id="badge" hidden>
 <div class="bcol" id="bForm">
 <h3 style="font-size:28px">Badge kamu sudah terbuka</h3>
-<label class="field" for="bName">Nama kamu<input id="bName" maxlength="40" autocomplete="name" placeholder="Contoh: Dimas"></label>
-<label class="field" for="bVenue">Venue<input id="bVenue" maxlength="50" placeholder="Contoh: Zycle Kemang"></label>
+<label class="field" for="bName">Nama kamu<input id="bName" maxlength="18" autocomplete="name" placeholder="Contoh: Dimas"></label>
+<label class="field" for="bVenue">Venue<input id="bVenue" maxlength="24" placeholder="Contoh: Zycle Kemang"></label>
 <button class="btn" id="bLock" style="background:var(--n);color:var(--y);justify-self:start">Buat badge saya</button>
 <p class="msg" id="bMsg" aria-live="polite" style="font-weight:600;font-size:15px">Nama tidak bisa diubah setelah badge dibuat.</p>
 </div>
@@ -580,9 +581,9 @@ $('bName').value=st.name;$('bVenue').value=st.venue;paintCert();
 function fitText(el,max,size,min){el.style.fontSize=size+'px';let s=size;try{while(s>min&&el.getComputedTextLength()>max){s-=2;el.style.fontSize=s+'px'}}catch(e){}}
 function paintCert(){
 const on=st.locked&&st.name;
-$('cName').textContent=on?st.name:'Nama kamu';
+$('cName').textContent=on?st.name.slice(0,18):'Nama kamu';
 const d=new Date().toLocaleDateString('id-ID',{day:'numeric',month:'short',year:'numeric'});
-$('cVenue').textContent=on?(st.venue||'Olari Pro'):'Isi nama kamu';
+$('cVenue').textContent=on?(st.venue.slice(0,24)||'Olari Pro'):'Isi nama kamu';
 $('cMeta').textContent=on?total()+' poin · '+d:'lalu tekan Buat badge saya';
 fitText($('cName'),690,108,44);fitText($('cVenue'),600,50,30);fitText($('cMeta'),500,44,28);
 }
@@ -625,7 +626,7 @@ $('bName').addEventListener('input',e=>{st.name=e.target.value;save()});
 $('bVenue').addEventListener('input',e=>{st.venue=e.target.value;save()});
 /* one badge per completed test: the name locks, and a new name needs a full restart */
 $('bLock').addEventListener('click',()=>{
-st.name=st.name.trim();st.venue=st.venue.trim();
+st.name=st.name.trim().slice(0,18);st.venue=st.venue.trim().slice(0,24);
 if(!st.name){$('bMsg').textContent='Isi nama kamu dulu.';$('bName').focus();return}
 st.locked=true;save();showBadge();$('cert').scrollIntoView({behavior:'smooth',block:'center'});
 });
