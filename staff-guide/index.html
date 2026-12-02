@@ -135,7 +135,7 @@ input[type=range]::-moz-range-thumb{width:28px;height:28px;border-radius:50%;bac
 .moms{display:flex;flex-wrap:wrap;gap:8px}
 .mom{min-height:44px;padding:0 16px;border-radius:99px;border:2px solid var(--n);background:transparent;font-weight:800;font-size:15px}
 .mom.on{background:var(--n);color:var(--y)}
-.mom.seen:not(.on){background:rgba(17,60,103,.12)}
+.mom.seen:not(.on){background:#D99A06;color:var(--n)}
 .bubble{margin-top:16px;background:var(--pa);border-radius:22px 22px 22px 6px;padding:18px 20px;font-size:19px;font-weight:700;min-height:96px}
 .pitch{margin-top:26px;background:var(--n);color:var(--pa);border-radius:22px;padding:22px}
 .pitch h3{color:var(--y)}
@@ -678,7 +678,9 @@ history.replaceState(null,'','#'+el.id);
 paint();
 }
 /* reserve room for the fixed header */
-{const hd=document.querySelector('.top');const fit=()=>document.documentElement.style.setProperty('--hh',hd.offsetHeight+'px');fit();addEventListener('resize',fit);addEventListener('load',fit)}
+{const hd=document.querySelector('.top');const fit=()=>document.documentElement.style.setProperty('--hh',hd.offsetHeight+'px');fit();addEventListener('resize',fit);addEventListener('load',fit);
+/* phones: when the visible area slides (zoom, toolbar), keep the bar on its top edge */
+const vv=window.visualViewport;if(vv){const pin=()=>{const y=Math.max(0,vv.offsetTop);hd.style.transform=`translate3d(0,${y.toFixed(1)}px,1000px)`};vv.addEventListener('scroll',pin);vv.addEventListener('resize',pin);addEventListener('scroll',pin,{passive:true});pin()}}
 </script>
 </body>
 </html>
