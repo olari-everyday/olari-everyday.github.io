@@ -177,6 +177,14 @@ legend{float:left;width:100%;font-family:'Paytone One',sans-serif;font-size:20px
 .opt.right{background:#DCEBC6}.opt.wrong{background:#FCE2B5}
 .badge{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));align-items:center;margin-top:10px}
 .badge[hidden]{display:none}
+.bcol{display:grid;gap:12px}.bcol[hidden]{display:none}
+dialog.done{border:0;border-radius:26px;padding:30px 24px;width:min(92vw,420px);background:var(--y);color:var(--n);text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.35)}
+dialog.done::backdrop{background:rgba(17,60,103,.75)}
+dialog.done img{width:84px;margin:0 auto 10px}
+dialog.done h3{font-size:30px}
+dialog.done p{font-weight:600;margin:10px 0 20px}
+dialog.done .btn{width:100%}
+dialog.done .link{margin-top:10px;background:none;border:0;color:var(--n);font-weight:700;text-decoration:underline;text-underline-offset:4px;min-height:44px}
 .field{display:grid;gap:6px;font-weight:800;font-size:14px}
 .field input{font:600 16px Montserrat,sans-serif;min-height:48px;padding:0 14px;border-radius:12px;border:2px solid var(--n);background:var(--pa);color:var(--n)}
 .cert{position:relative;overflow:hidden;background:var(--n);color:var(--pa);border-radius:26px;padding:26px;aspect-ratio:4/3;display:flex;flex-direction:column;justify-content:space-between}
@@ -199,6 +207,8 @@ legend{float:left;width:100%;font-family:'Paytone One',sans-serif;font-size:20px
 .foot .two{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
 }
 @media(max-width:520px){.zones small{display:none}}
+/* tablets and laptops held sideways: keep the whole bottle on screen under the sticky header */
+@media(min-width:760px) and (orientation:landscape) and (max-height:900px){.btl{width:min(100%,360px,calc((100vh - 150px)*.56))}}
 @media(max-width:759px){.panel{position:relative;top:0}.court{max-height:340px;aspect-ratio:16/10}.restock{grid-template-columns:1fr}.restock img{width:150px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
@@ -221,7 +231,7 @@ legend{float:left;width:100%;font-family:'Paytone One',sans-serif;font-size:20px
 <div class="dots bl"></div>
 <div class="wrap hero">
 <div>
-<h1>Teh kini <span class="sc">Isotonik.</span></h1>
+<h1>Tea is now <span class="sc">Isotonic.</span></h1>
 <p class="lead">Panduan 3 menit buat tim gym, padel dan lapangan yang jualan Olari. Tap, main, kumpulkan poin, lalu ambil badge <b>Olari Pro</b> kamu di akhir.</p>
 <div class="chips"><span class="chip">450 ml</span><span class="chip">Isotonik</span><span class="chip">4 mineral</span><span class="chip">Saran jual Rp15.000</span></div>
 <a class="cta" href="#kalimat">Mulai misi</a>
@@ -335,11 +345,17 @@ legend{float:left;width:100%;font-family:'Paytone One',sans-serif;font-size:20px
 <form class="quiz" id="quiz"></form>
 <div class="row"><button class="btn" id="qCheck" style="background:var(--n);color:var(--y)">Cek jawaban</button><span class="msg" id="qMsg" aria-live="polite"></span></div>
 <div class="badge" id="badge" hidden>
-<div style="display:grid;gap:12px">
+<div class="bcol" id="bForm">
 <h3 style="font-size:28px">Badge kamu sudah terbuka</h3>
 <label class="field" for="bName">Nama kamu<input id="bName" maxlength="40" autocomplete="name" placeholder="Contoh: Dimas"></label>
-<label class="field" for="bVenue">Venue<input id="bVenue" maxlength="50" placeholder="Contoh: Padel Club Kemang"></label>
-<p style="font-weight:600;font-size:15px">Screenshot badge ini dan tunjukkan ke manajer kamu.</p>
+<label class="field" for="bVenue">Venue<input id="bVenue" maxlength="50" placeholder="Contoh: Zycle Kemang"></label>
+<button class="btn" id="bLock" style="background:var(--n);color:var(--y);justify-self:start">Buat badge saya</button>
+<p class="msg" id="bMsg" aria-live="polite" style="font-weight:600;font-size:15px">Nama tidak bisa diubah setelah badge dibuat.</p>
+</div>
+<div class="bcol" id="bDone" hidden>
+<h3 style="font-size:28px">Selamat, kamu Olari Pro!</h3>
+<p style="font-weight:600;font-size:15px">Screenshot badge ini dan tunjukkan ke manajer kamu. Sudah? Tekan Selesai.</p>
+<button class="btn" id="bFinish" style="background:var(--n);color:var(--y);justify-self:start">Selesai</button>
 </div>
 <div class="cert" id="cert">
 <div class="ring"></div>
@@ -351,6 +367,14 @@ legend{float:left;width:100%;font-family:'Paytone One',sans-serif;font-size:20px
 </div>
 </section>
 </main>
+
+<dialog class="done" id="done" aria-labelledby="dT">
+<img src="img/leaf.png" alt="" width="220" height="120">
+<h3 id="dT">Terima kasih sudah menyelesaikan ujian!</h3>
+<p>Halaman ini akan dikosongkan supaya tes berikutnya mulai dari awal.</p>
+<button class="btn" id="dNew" style="background:var(--n);color:var(--y)">Mulai tes baru</button>
+<button class="link" id="dBack">Belum screenshot? Kembali ke badge</button>
+</dialog>
 
 <footer class="band nav torn foot" id="info">
 <div class="wrap two">
@@ -370,7 +394,7 @@ legend{float:left;width:100%;font-family:'Paytone One',sans-serif;font-size:20px
 </div>
 <div>
 <img src="img/logo.png" alt="Olari" width="520" height="177" style="width:200px">
-<p class="punch" style="font-size:clamp(40px,6vw,64px);color:var(--y);margin-top:18px;line-height:1">PALING ENAK DINGIN.</p>
+<p class="punch" style="font-size:clamp(40px,6vw,64px);color:var(--y);margin-top:18px;line-height:1">Made for bodies that move.</p>
 <p style="margin-top:16px;font-weight:600">WhatsApp: <a href="https://wa.me/6281119877788">+62 811-1987-7788</a><br>Instagram: <a href="https://www.instagram.com/olari.everyday/">@olari.everyday</a><br>Email: olari.everyday@gmail.com</p>
 <button class="btn alt reset" id="reset">Ulang dari awal</button>
 </div>
@@ -419,7 +443,7 @@ const QZ=[
 const PTS={k:20,b:30,i:10,m:10,q:16,s:14,u:20};
 const MAX=Object.values(PTS).reduce((a,b)=>a+b,0);
 const KEY='olari-venue-staff-v1';
-let st={got:{},name:'',venue:'',passed:false};
+let st={got:{},name:'',venue:'',passed:false,locked:false};
 try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&s.got)st=Object.assign(st,s)}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
 const $=id=>document.getElementById(id);
@@ -516,19 +540,36 @@ if(right>=4){st.passed=true;save();showBadge()}
 });
 function showBadge(){
 $('badge').hidden=false;
+$('bForm').hidden=!!st.locked;$('bDone').hidden=!st.locked;
 $('bName').value=st.name;$('bVenue').value=st.venue;paintCert();
 }
 function paintCert(){
-$('cName').textContent=st.name||'Nama kamu';
+$('cName').textContent=st.locked&&st.name?st.name:'Nama kamu';
 const d=new Date().toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'});
-$('cMeta').textContent=[st.venue,total()+' poin',d].filter(Boolean).join(' · ');
+$('cMeta').textContent=st.locked?[st.venue,total()+' poin',d].filter(Boolean).join(' · '):'Isi nama, lalu tekan Buat badge saya';
 }
-$('bName').addEventListener('input',e=>{st.name=e.target.value;save();paintCert()});
-$('bVenue').addEventListener('input',e=>{st.venue=e.target.value;save();paintCert()});
+$('bName').addEventListener('input',e=>{st.name=e.target.value;save()});
+$('bVenue').addEventListener('input',e=>{st.venue=e.target.value;save()});
+/* one badge per completed test: the name locks, and a new name needs a full restart */
+$('bLock').addEventListener('click',()=>{
+st.name=st.name.trim();st.venue=st.venue.trim();
+if(!st.name){$('bMsg').textContent='Isi nama kamu dulu.';$('bName').focus();return}
+st.locked=true;save();showBadge();$('cert').scrollIntoView({behavior:'smooth',block:'center'});
+});
+const dlg=$('done');
+function openDone(){if(st.locked&&!dlg.open)dlg.showModal()}
+$('bFinish').addEventListener('click',openDone);
+$('dBack').addEventListener('click',()=>dlg.close());
+$('dNew').addEventListener('click',()=>{dlg.close();restart()});
+/* a web page cannot see a phone screenshot; leaving the page (to share it) or PrintScreen on a computer is the closest signal */
+let left=false;
+document.addEventListener('visibilitychange',()=>{if(document.hidden){left=!!st.locked}else if(left){left=false;openDone()}});
+addEventListener('keyup',e=>{if(e.key==='PrintScreen')setTimeout(openDone,300)});
 if(st.passed)showBadge();
-$('reset').addEventListener('click',()=>{
+$('reset').addEventListener('click',()=>restart());
+function restart(){
 const from=total();
-st={got:{},name:'',venue:'',passed:false};save();
+st={got:{},name:'',venue:'',passed:false,locked:false};save();
 const done=()=>{history.scrollRestoration='manual';location.reload()};
 if(matchMedia('(prefers-reduced-motion: reduce)').matches){scrollTo(0,0);return done()}
 /* glide back to the top while the points and bottle drain to 0 */
@@ -538,6 +579,26 @@ const step=now=>{const t=Math.min(1,(now-t0)/dur),e=ease(t),p=Math.round(from*(1
 scrollTo(0,y0*(1-e));$('pts').textContent=p;$('fill').setAttribute('y',44-44*p/MAX);
 if(t<1)requestAnimationFrame(step);else setTimeout(done,300)};
 requestAnimationFrame(step);
+}
+/* glide to in-page sections (Mulai misi button, mission chips); a touch or wheel stops it */
+function glideTo(y){
+if(matchMedia('(prefers-reduced-motion: reduce)').matches){scrollTo(0,y);return}
+const y0=scrollY,dy=y-y0,dur=Math.min(1200,450+Math.abs(dy)/6),t0=performance.now();
+const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+let stop=false;const cancel=()=>{stop=true};
+const opts={passive:true};
+addEventListener('wheel',cancel,opts);addEventListener('touchstart',cancel,opts);
+const end=()=>{removeEventListener('wheel',cancel,opts);removeEventListener('touchstart',cancel,opts)};
+const step=now=>{if(stop)return end();const t=Math.min(1,(now-t0)/dur);scrollTo(0,y0+dy*ease(t));t<1?requestAnimationFrame(step):end()};
+requestAnimationFrame(step);
+}
+document.addEventListener('click',e=>{
+const a=e.target.closest('a[href^="#"]');if(!a)return;
+const el=document.getElementById(a.getAttribute('href').slice(1));if(!el)return;
+e.preventDefault();
+const off=document.querySelector('.top').offsetHeight+8;
+glideTo(Math.max(0,el.getBoundingClientRect().top+scrollY-off));
+history.replaceState(null,'','#'+el.id);
 });
 paint();
 }
