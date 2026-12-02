@@ -526,7 +526,19 @@ $('cMeta').textContent=[st.venue,total()+' poin',d].filter(Boolean).join(' · ')
 $('bName').addEventListener('input',e=>{st.name=e.target.value;save();paintCert()});
 $('bVenue').addEventListener('input',e=>{st.venue=e.target.value;save();paintCert()});
 if(st.passed)showBadge();
-$('reset').addEventListener('click',()=>{st={got:{},name:'',venue:'',passed:false};save();location.reload()});
+$('reset').addEventListener('click',()=>{
+const from=total();
+st={got:{},name:'',venue:'',passed:false};save();
+const done=()=>{history.scrollRestoration='manual';location.reload()};
+if(matchMedia('(prefers-reduced-motion: reduce)').matches){scrollTo(0,0);return done()}
+/* glide back to the top while the points and bottle drain to 0 */
+const y0=scrollY,dur=Math.min(1800,600+y0/5),t0=performance.now();
+const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+const step=now=>{const t=Math.min(1,(now-t0)/dur),e=ease(t),p=Math.round(from*(1-e));
+scrollTo(0,y0*(1-e));$('pts').textContent=p;$('fill').setAttribute('y',44-44*p/MAX);
+if(t<1)requestAnimationFrame(step);else setTimeout(done,300)};
+requestAnimationFrame(step);
+});
 paint();
 }
 </script>
