@@ -22,7 +22,7 @@
 :root{color-scheme:light;--y:#FFD60A;--n:#113C67;--hn:#243A67;--cr:#FEF8DE;--pa:#FFFDF6;--gold:#F2B01E;--leaf:#7EA940;--lime:#C9DA2B;--dot:#E5C439;--sun:#F5CB0C;--ink:#113C67}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:76px;-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--cr);color:var(--ink);font:500 16px/1.55 Montserrat,Arial,sans-serif;overflow-x:clip}
+body{margin:0;background:var(--cr);color:var(--ink);font:500 16px/1.55 Montserrat,Arial,sans-serif;overflow-x:clip;padding-top:var(--hh,60px)}
 img{max-width:100%;height:auto;display:block}
 h1,h2,h3,p{margin:0}
 h1,h2,h3{font-family:'Paytone One','Arial Black',sans-serif;font-weight:400;line-height:1.05;letter-spacing:-.01em;text-wrap:balance}
@@ -41,7 +41,8 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
 .dots.bl{bottom:0;left:0;-webkit-mask-image:radial-gradient(circle at 0 100%,#000,transparent 70%);mask-image:radial-gradient(circle at 0 100%,#000,transparent 70%)}
 .nav .dots{color:#1E4C7F}.cre .dots,.pap .dots{color:#FCE36C}
 /* header */
-.top{position:sticky;top:0;z-index:20;background:var(--n);color:var(--pa);box-shadow:0 1px 0 rgba(0,0,0,.15)}
+/* fixed, not sticky: mobile browsers (and the 3D badge on iPhone) can drop a sticky bar while scrolling */
+.top{position:fixed;top:0;left:0;right:0;z-index:1000;transform:translateZ(1000px);-webkit-backface-visibility:hidden;backface-visibility:hidden;background:var(--n);color:var(--pa);box-shadow:0 1px 0 rgba(0,0,0,.15)}
 .bar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px max(5vw,16px)}
 .bar img{width:96px}
 .score{display:flex;align-items:center;gap:10px;font-weight:800;font-size:15px;white-space:nowrap}
@@ -676,6 +677,8 @@ history.replaceState(null,'','#'+el.id);
 });
 paint();
 }
+/* reserve room for the fixed header */
+{const hd=document.querySelector('.top');const fit=()=>document.documentElement.style.setProperty('--hh',hd.offsetHeight+'px');fit();addEventListener('resize',fit);addEventListener('load',fit)}
 </script>
 </body>
 </html>
