@@ -54,6 +54,10 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
 /* hero */
 .hero{display:grid;gap:clamp(28px,4vw,56px);align-items:center}
 .hero h1{font-size:clamp(46px,9vw,96px);line-height:.98}
+.procount{display:inline-flex;align-items:center;gap:8px;margin:0 0 14px;padding:6px 14px 6px 10px;border-radius:99px;background:var(--n);color:var(--pa);font-weight:700;font-size:13px;line-height:1.2}
+.procount b{color:var(--y);font-weight:800}
+.procount img{width:22px;height:auto}
+.procount[hidden]{display:none}
 .hero h1 .sc{display:block;font-size:1.08em;color:var(--n);margin-top:4px}
 .lead{font-size:clamp(17px,2vw,20px);font-weight:600;max-width:34em;margin-top:18px}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
@@ -236,6 +240,7 @@ dialog.done .link{margin-top:10px;background:none;border:0;color:var(--n);font-w
 <div class="dots bl"></div>
 <div class="wrap hero">
 <div>
+<p class="procount" id="proCount" hidden><img src="img/leaf.png" alt="" width="22" height="12"><span><b>0</b> orang sudah jadi Olari Pro</span></p>
 <h1>Tea is now <span class="sc">Isotonic.</span></h1>
 <p class="lead">Panduan 3 menit buat tim gym, padel dan lapangan yang jualan Olari. Tap, main, kumpulkan poin, lalu ambil badge <b>Olari Pro</b> kamu di akhir.</p>
 <div class="chips"><span class="chip">450 ml</span><span class="chip">Isotonik</span><span class="chip">4 mineral</span><span class="chip">Saran jual Rp15.000</span></div>
@@ -629,7 +634,10 @@ $('bVenue').addEventListener('input',e=>{st.venue=e.target.value;save()});
 $('bLock').addEventListener('click',()=>{
 st.name=st.name.trim().slice(0,18);st.venue=st.venue.trim().slice(0,24);
 if(!st.name){$('bMsg').textContent='Isi nama kamu dulu.';$('bName').focus();return}
-st.locked=true;save();showBadge();$('cert').scrollIntoView({behavior:'smooth',block:'center'});
+st.locked=true;
+/* count this completion once on the shared counter */
+if(!st.counted){st.counted=true;fetch(CNT+'hit/'+CKEY).then(r=>r.json()).then(d=>showCount(d.value)).catch(()=>{})}
+save();showBadge();$('cert').scrollIntoView({behavior:'smooth',block:'center'});
 });
 const dlg=$('done');
 function openDone(){if(st.locked&&!dlg.open)dlg.showModal()}
@@ -681,6 +689,10 @@ paint();
 {const hd=document.querySelector('.top');const fit=()=>document.documentElement.style.setProperty('--hh',hd.offsetHeight+'px');fit();addEventListener('resize',fit);addEventListener('load',fit);
 /* phones: when the visible area slides (zoom, toolbar), keep the bar on its top edge */
 const vv=window.visualViewport;if(vv){const pin=()=>{const y=Math.max(0,vv.offsetTop);hd.style.transform=`translate3d(0,${y.toFixed(1)}px,1000px)`};vv.addEventListener('scroll',pin);vv.addEventListener('resize',pin);addEventListener('scroll',pin,{passive:true});pin()}}
+/* completions counter: one count each time a badge is made (shared across every phone, kept at abacus.jasoncameron.dev) */
+const CNT='https://abacus.jasoncameron.dev/',CKEY='olari-staff-guide/pro-completions';
+function showCount(v){if(typeof v!=='number'||v<1)return;const el=document.getElementById('proCount');el.querySelector('b').textContent=v.toLocaleString('id-ID');el.hidden=false}
+fetch(CNT+'get/'+CKEY).then(r=>r.json()).then(d=>showCount(d.value)).catch(()=>{});
 </script>
 </body>
 </html>
